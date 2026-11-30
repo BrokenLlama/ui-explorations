@@ -76,8 +76,8 @@ window.addEventListener("message", (event) => {
 
 const SEARCH_ICON = `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" /></svg>`;
 
-/* "No results" icon: magnifier with a slash through it. */
-const NO_MATCH_ICON = `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" /><path d="M5 5l14 14" /></svg>`;
+/* "No results" icon: magnifier with a small x in the lens. */
+const NO_MATCH_ICON = `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" /><path d="m13.5 8.5-5 5" /><path d="m8.5 8.5 5 5" /></svg>`;
 
 function thumbFor(entry) {
   // Snapshot image with icon fallback if the file is missing.
@@ -126,7 +126,19 @@ function highlightTokens(text, tokens) {
 }
 
 function announce(msg) {
+  clearTimeout(announceTimer);
   if (statusEl) statusEl.textContent = msg;
+}
+
+/* Counts update on every keystroke — debounce those so screen readers
+   hear one settled total instead of a running commentary. */
+let announceTimer = 0;
+
+function announceCount(n) {
+  clearTimeout(announceTimer);
+  announceTimer = setTimeout(() => {
+    if (statusEl) statusEl.textContent = n === 1 ? "1 result" : `${n} results`;
+  }, 450);
 }
 
 function syncClear() {
@@ -183,15 +195,26 @@ function setActive(index) {
 
 function render(forceOpen = false) {
   const q = input.value;
+  const wasOpen = !drop.hidden;
   currentMatches = findMatches(q);
 
   drop.replaceChildren();
 
+  const query = norm(q);
+  // Suppress the echo: a single exact-name match means "already there",
+  // so don't pop a dropdown containing only itself.
+  if (query.length > 0 && currentMatches.length === 1 && norm(currentMatches[0].name) === query) {
+    drop.hidden = true;
+    input.setAttribute("aria-expanded", "false");
+    announce("");
+    setActive(-1);
+    return;
+  }
   if (currentMatches.length === 0) {
     // Show a "no results" row only while the user has typed something.
     if (q.trim().length > 0 && (forceOpen || document.activeElement === input)) {
       const empty = document.createElement("div");
-      empty.className = "row";
+      empty.className = "row static";
       empty.setAttribute("aria-disabled", "true");
       empty.setAttribute("role", "presentation");
       const iconWrap = document.createElement("span");
@@ -220,8 +243,11 @@ function render(forceOpen = false) {
     row.id = `result-${i}`;
     row.setAttribute("role", "option");
     row.setAttribute("aria-selected", "false");
+    row.tabIndex = -1;
     row.dataset.index = String(i);
     row.style.setProperty("--i", String(i));
+    // Already open = user is refining: don't replay the enter animation.
+    if (wasOpen) row.style.animation = "none";
     const tokens = norm(q).split(" ");
     row.innerHTML = `${thumbFor(entry)}<span class="texts"><span class="day">${highlightTokens(entry.day, tokens)}</span><span class="name">${highlightTokens(entry.name, tokens)}</span></span>`;
     row.addEventListener("click", () => chooseMatch(i));
@@ -232,7 +258,8 @@ function render(forceOpen = false) {
 
   drop.hidden = false;
   input.setAttribute("aria-expanded", "true");
-  announce(`${currentMatches.length} result${currentMatches.length === 1 ? "" : "s"}`);
+  if (wasOpen) announceCount(currentMatches.length);
+  else announce(currentMatches.length === 1 ? "1 result" : `${currentMatches.length} results`);
   setActive(-1);
 }
 
@@ -253,11 +280,17 @@ function closeResults() {
 function chooseMatch(i) {
   const entry = currentMatches[i];
   if (!entry) return;
-  // Fill the query, then close — the component is not wired into the
-  // site yet, so there is nowhere to navigate. Reopen on next input.
   setQuery(entry.name);
   closeResults();
   announce(`Selected ${entry.day} ${entry.name}`);
+  // Hand the host site a navigation event; standalone follows the link.
+  try {
+    window.parent.postMessage({ type: "ui-navigate", slug: entry.slug, src: entry.src }, "*");
+  } catch (_) {}
+  if (window.parent === window) {
+    window.location.href = "../" + entry.src;
+    return;
+  }
   input.focus({ preventScroll: true });
   const end = input.value.length;
   try {
@@ -313,6 +346,10 @@ input.addEventListener("keydown", (e) => {
     if (activeIndex >= 0 && list[activeIndex]) {
       e.preventDefault();
       chooseMatch(Number(list[activeIndex].dataset.index));
+    } else if (list.length) {
+      // Nothing highlighted: Enter takes the top hit.
+      e.preventDefault();
+      chooseMatch(Number(list[0].dataset.index));
     }
   } else if (e.key === "Escape") {
     if (!drop.hidden) {

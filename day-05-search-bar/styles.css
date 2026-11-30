@@ -67,9 +67,9 @@ html.embed .wrap {
 .field {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: var(--gap);
   min-height: var(--row-min);
-  padding: 8px 8px 8px 16px;
+  padding: 8px var(--pad);
   border-radius: var(--radius);
   background: var(--bar);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03);
@@ -203,6 +203,13 @@ html.embed .drop {
   background: rgba(255, 255, 255, 0.06);
 }
 
+/* Status rows aren't interactive: no pointer, no hover wash. */
+.row.static,
+.row.static:hover {
+  background: transparent;
+  cursor: default;
+}
+
 .row:active {
   transform: scale(0.995);
 }
@@ -308,12 +315,15 @@ html.embed .row .day {
 }
 
 .row .empty {
-  color: var(--muted);
-  font-size: 16px;
+  color: var(--text);
+  font-size: 21px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
 }
 
 html.embed .row .empty {
-  font-size: 14px;
+  font-size: 16px;
 }
 
 /* ---- snapshot thumbnails (static images, decorative) ----
