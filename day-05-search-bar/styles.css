@@ -69,7 +69,7 @@ html.embed .wrap {
   align-items: center;
   gap: var(--gap);
   min-height: var(--row-min);
-  padding: 8px var(--pad);
+  padding: 8px var(--pad) 8px calc(var(--pad) + 4px);
   border-radius: var(--radius);
   background: var(--bar);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03);
@@ -210,6 +210,11 @@ html.embed .drop {
   cursor: default;
   min-height: auto;
   animation: none;
+}
+
+/* Keep the no-match icon on the same x as the field icon. */
+.row.static .icon {
+  margin-left: 4px;
 }
 
 /* Single "no matches" row never needs to scroll. */
