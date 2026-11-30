@@ -35,6 +35,10 @@ let recenterTimer = 0;
 
 function recenter() {
   if (reduceMotion || !wrap) return;
+  if (window.matchMedia("(max-width: 600px)").matches) {
+    wrap.style.transform = "";
+    return;
+  }
   const h = drop.hidden ? 0 : drop.offsetHeight;
   if (!h) {
     wrap.style.transform = "";
@@ -316,6 +320,11 @@ input.addEventListener("focus", () => {
   syncClear();
   render(true);
   scheduleRecenter();
+  if (window.matchMedia("(max-width: 600px)").matches) {
+    try {
+      document.getElementById("field")?.scrollIntoView({ block: "start" });
+    } catch (_) {}
+  }
 });
 
 /* Delay hiding so a result click registers first. */

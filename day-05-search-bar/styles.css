@@ -390,6 +390,32 @@ html.embed .row .empty {
   height: 18px;
 }
 
+/* ---- mobile: top-anchor the bar when focused so the keyboard
+   doesn't bury the results. Unfocused state stays centered. ---- */
+@media (max-width: 600px) {
+  body:has(.field:focus-within) {
+    display: block;
+    padding: 12px 12px 16px;
+  }
+  html.embed body:has(.field:focus-within) {
+    padding: 12px 8px 16px;
+  }
+  body:has(.field:focus-within) .wrap {
+    margin: 0 auto;
+  }
+  .wrap:focus-within {
+    transform: none !important;
+  }
+  .drop {
+    max-height: min(52dvh, 480px);
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  html.embed .drop {
+    max-height: min(52dvh, 220px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .drop:not([hidden]) {
     animation: none;

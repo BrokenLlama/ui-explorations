@@ -212,6 +212,13 @@
     @media (max-width: 600px) {
       .cell { grid-column: span 12; }
       h1 { grid-column: 1 / -1; }
+      /* Keep the viewer reachable when the keyboard is open. */
+      .viewer {
+        margin-top: 8px;
+        margin-bottom: auto;
+        height: calc(100dvh - 16px);
+        max-height: calc(100dvh - 16px);
+      }
     }
   </style>
 </head>
