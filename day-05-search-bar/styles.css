@@ -141,6 +141,12 @@ html.embed #input {
 
 html.embed .drop {
   max-height: 220px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html.embed .drop::-webkit-scrollbar {
+  display: none;
 }
 
 .drop[hidden] {
