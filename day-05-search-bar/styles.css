@@ -39,9 +39,9 @@ html.embed body {
   --muted: #9a9aa0;
   --icon: #a9a9ad;
   --placeholder: #8e8e93;
-  --row-min: 68px;
-  --pad: 10px;
-  --gap: 12px;
+  --row-min: 76px;
+  --pad: 16px;
+  --gap: 14px;
   --radius: 14px;
   --thumb-w: 76px;
   --thumb-h: 52px;
@@ -54,8 +54,8 @@ html.embed body {
 }
 
 html.embed .wrap {
-  --row-min: 56px;
-  --pad: 8px;
+  --row-min: 60px;
+  --pad: 12px;
   --gap: 10px;
   --radius: 12px;
   --thumb-w: 62px;
@@ -69,7 +69,7 @@ html.embed .wrap {
   align-items: center;
   gap: var(--gap);
   min-height: var(--row-min);
-  padding: 8px var(--pad);
+  padding: 8px var(--pad) 8px calc(var(--pad) + 4px);
   border-radius: var(--radius);
   background: var(--bar);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03);
@@ -88,6 +88,11 @@ html.embed .wrap {
   height: 22px;
   flex: 0 0 auto;
   color: var(--icon);
+}
+
+/* Keep the no-match icon on the same x as the field icon. */
+.row .icon {
+  margin-left: 4px;
 }
 
 html.embed .icon {
@@ -168,9 +173,9 @@ html.embed .drop {
   align-items: center;
   gap: var(--gap);
   width: 100%;
-  min-height: var(--row-min);
+  min-height: calc(var(--thumb-h) + 16px);
   margin: 0;
-  padding: 8px var(--pad);
+  padding: 8px;
   border: 0;
   border-top: 1px solid var(--divider);
   background: transparent;
@@ -208,6 +213,15 @@ html.embed .drop {
 .row.static:hover {
   background: transparent;
   cursor: default;
+  padding: 8px var(--pad);
+  min-height: auto;
+  animation: none;
+}
+
+/* Single "no matches" row never needs to scroll. */
+.drop:has(.row.static:only-child) {
+  overflow-y: hidden;
+  max-height: none;
 }
 
 .row:active {
